@@ -1,5 +1,16 @@
 <Project>
 
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <CopyDebugSymbolFilesFromPackages>true</CopyDebugSymbolFilesFromPackages>
+    <CopyDocumentationFilesFromPackages>false</CopyDocumentationFilesFromPackages>
+  </PropertyGroup>
+
+  <!-- DOC: Metadata -->
+  <ItemGroup>
+    <AssemblyMetadata Include="Awesome" Value="True" />
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+  </ItemGroup>
+
   <!-- DOC: UseT4 property: Enable T4 service, include T4 scripts and generated files -->
   <ItemGroup Condition="'$(UseT4)' == 'true'">
     <Service Include="{508349b6-6b84-4df5-91f0-309beebad82d}" />
@@ -22,20 +33,20 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(UseAnyPowerShell)' == 'true'">
-    <PackageReference Include="PowerShellStandard.Library" Version="5.1.1" Condition="'$(WindowsPowerShell)' == 'true'" />
-    <PackageReference Include="System.Management.Automation" Version="7.2.0" Condition="'$(WindowsPowerShell)' != 'true'" />
+    <PackageReference Include="PowerShellStandard.Library" Condition="'$(WindowsPowerShell)' == 'true'" />
+    <PackageReference Include="System.Management.Automation" Condition="'$(WindowsPowerShell)' != 'true'" />
     <Using Include="System.Management.Automation.PowerShell" Alias="PSShell" />
   </ItemGroup>
 
   <!-- DOC: UseBuildUtilities property: Reference MSBuild Utilities -->
   <ItemGroup Condition="'$(UseBuildUtilities)' == 'true'">
-    <PackageReference Include="Microsoft.Build.Utilities.Core" Version="17.2.0" />
+    <PackageReference Include="Microsoft.Build.Utilities.Core" />
     <Using Include="Microsoft.Build.Utilities.Task" Alias="BuildTask" />
   </ItemGroup>
 
   <!-- DOC: UsePolySharp property: Reference PolySharp and include specified types -->
   <ItemGroup Condition="'$(UsePolySharp)' == 'true'">
-    <PackageReference Include="PolySharp" Version="1.15.0" PrivateAssets="all" IncludeAssets="build; analyzers" />
+    <PackageReference Include="PolySharp" PrivateAssets="all" IncludeAssets="build; analyzers" />
     <PolyInclude Include="@(PolySystem)" FullName="System.%(Identity)" />
     <PolyInclude Include="@(PolyAnalysisAttributes)" FullName="$([System.String]::Copy('System.Diagnostics.CodeAnalysis.%(Identity)Attribute').Replace('0', 'Null').Replace('1', 'NotNull').Replace('W', 'When'))" />
     <PolyInclude Include="@(PolyCompiler)" FullName="System.Runtime.CompilerServices.%(Identity)" />
@@ -54,6 +65,7 @@
     <!--<None Update="*.manifest" Link="Properties\%(Filename)%(Extension)" />-->
   </ItemGroup>
 
+  <!-- DOC: Remove unnecessary files from output dir -->
   <Target Name="RemoveUnusedRuntimes" BeforeTargets="BeforeBuild">
     <ItemGroup>
       <None Remove="@(None)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(FullPath)',
@@ -62,5 +74,46 @@
           '(?ixn) ( \. (so|dylib) | (x86|arm64) .* (libHarfBuzzSharp|libSkiaSharp) \. dll ) $')) " />
     </ItemGroup>
   </Target>
+
+  <!-- DOC: NuGet package -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package" Condition="'$(GeneratePackageOnBuild)' == 'true'">
+
+    <!-- DOC: Documentation -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+    <!-- DOC: Package -->
+    <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
+
+    <!-- DOC: Symbols package -->
+    <IncludeSymbols>true</IncludeSymbols>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludePackageReferencesDuringMarkupCompilation Condition="'$(UseWPF)' == 'true'">true</IncludePackageReferencesDuringMarkupCompilation>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <DebugType>portable</DebugType>
+
+    <!-- DOC: Package compatibility validation -->
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <PackageValidationBaselineVersion>0.1.0</PackageValidationBaselineVersion>
+    <EnableStrictModeForCompatibleTfms>true</EnableStrictModeForCompatibleTfms>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(IsPackable)' == 'true'">
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
+    <None Include="$(CurrentSolutionDir)*.md" LinkBase="Properties" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup Label="Package">
+    <SourceRoot Include="$(ProjectDir)/" />
+  </ItemGroup>
+
+  <!-- DOC: Continuous integration -->
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
+  </PropertyGroup>
 
 </Project>

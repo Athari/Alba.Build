@@ -2,6 +2,7 @@
 
   <PropertyGroup Label="Platform">
     <TargetFrameworks>net6.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <UsingTask TaskName="ExecPowerShellTask" AssemblyFile="$(SolutionDir)Artifacts\debug_net48_win-x64\Alba.Build.PowerShell.dll" />

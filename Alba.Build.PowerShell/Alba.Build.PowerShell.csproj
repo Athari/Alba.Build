@@ -10,6 +10,10 @@
     <UsePolySharp>true</UsePolySharp>
   </PropertyGroup>
 
+  <ItemGroup Label="Build">
+    <InternalsVisibleTo Include="Alba.Build.PowerShell.UI.Wpf" />
+  </ItemGroup>
+
   <ItemGroup Label="Polyfills">
     <PolySystem Include="Range;Index" />
     <PolyAnalysisAttributes Include="Allow0;Disallow0;Maybe0;Maybe0W;Member1;Member1W;1;1If1;1W;DoesNotReturn" />

@@ -102,7 +102,7 @@ public partial class ExecPowerShellTask : BuildTask
         return true;
     }
 
-    private IDictionary<string, object?> GetNamedParameters(ScriptArgs args, ScriptCommandInfo scriptInfo)
+    private Dictionary<string, object?> GetNamedParameters(ScriptArgs args, ScriptCommandInfo scriptInfo)
     {
         var env = Environment.GetEnvironmentVariables().AsTyped<string, object?>();
         var parameters = new Dictionary<string, object?>();

@@ -1,0 +1,22 @@
+<Project>
+  <!-- DOC: Include parent -->
+  <!--<Import Project="$([MSBuild]::GetPathOfFileAbove(Directory.Packages.props, $(MSBuildThisFileDirectory)..))" />-->
+  <!-- DOC: Central Package Management -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup Label="Main">
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageVersion Include="Microsoft.Build.Utilities.Core" Version="17.2.0" />
+    <PackageVersion Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.0" />
+    <PackageVersion Include="PowerShellStandard.Library" Version="5.1.1" />
+    <PackageVersion Include="System.Management.Automation" Version="7.2.0" />
+  </ItemGroup>
+  <ItemGroup Label="Dev">
+    <PackageVersion Include="envdte100" Version="17.14.40260" />
+    <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="8.0.0" />
+    <PackageVersion Include="Microsoft.VisualStudio.TextTemplating.15.0" Version="17.0.0-previews-3-31605-261" />
+    <PackageVersion Include="Microsoft.VisualStudio.TextTemplating.VSHost.15.0" Version="17.0.0-previews-3-31605-261" />
+    <PackageVersion Include="PolySharp" Version="1.15.0" />
+  </ItemGroup>
+</Project>

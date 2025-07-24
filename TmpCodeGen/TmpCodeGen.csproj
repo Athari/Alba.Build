@@ -2,12 +2,19 @@
 
   <PropertyGroup>
     <TargetFrameworks>net48</TargetFrameworks>
+    <IsPackable>false</IsPackable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="envdte100" Version="17.14.40260" />
-    <PackageReference Include="Microsoft.VisualStudio.TextTemplating.15.0" Version="16.10.31320.204" />
-    <PackageReference Include="Microsoft.VisualStudio.TextTemplating.VSHost.15.0" Version="16.10.31321.278" />
+    <PackageReference Include="envdte100" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.VisualStudio.TextTemplating.15.0" GeneratePathProperty="true" />
+    <PackageReference Include="Microsoft.VisualStudio.TextTemplating.VSHost.15.0" GeneratePathProperty="true" />
   </ItemGroup>
+
+  <Target Name="LogPackagePaths" BeforeTargets="Build">
+    <Message Text="envdte100 = $(Pkgenvdte100)" Importance="High" />
+    <Message Text="$(PkgMicrosoft_VisualStudio_TextTemplating_15_0)" Importance="High" />
+    <Message Text="$(PkgMicrosoft_VisualStudio_TextTemplating_VSHost_15_0)" Importance="High" />
+  </Target>
 
 </Project>

@@ -9,11 +9,15 @@
   <PropertyGroup Label="Build">
     <!-- IDE0130: Namespace does not match folder structure -->
     <NoWarn>$(NoWarn);IDE0130</NoWarn>
+    <WarningsAsErrors>$(WarningsAsErrors)</WarningsAsErrors>
+    <AnalysisLevel>preview-recommended</AnalysisLevel>
+    <PublishRelease>true</PublishRelease>
+    <DefaultItemExcludes>$(DefaultItemExcludes);**/*.dylib;**/*.so</DefaultItemExcludes>
   </PropertyGroup>
 
   <PropertyGroup Label="Artifacts">
     <UseArtifactsOutput>true</UseArtifactsOutput>
-    <CurrentSolutionDir>$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), 'Alba.AVCodecFormats.sln'))\</CurrentSolutionDir>
+    <CurrentSolutionDir>$([MSBuild]::GetDirectoryNameOfFileAbove($(MSBuildThisFileDirectory), 'Alba.Build.slnx'))\</CurrentSolutionDir>
     <SolutionDir Condition="$(SolutionDir) == '' or $(SolutionDir) == '*Undefined*'">$(CurrentSolutionDir)</SolutionDir>
     <ArtifactsPath>$(SolutionDir)Artifacts/</ArtifactsPath>
     <!--<BaseOutputPath>$(ArtifactsPath)bin/$(MSBuildProjectName)/</BaseOutputPath>-->

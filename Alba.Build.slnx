@@ -5,6 +5,13 @@
     <File Path="Alba.Build.sln.DotSettings" />
     <File Path="Directory.Build.props" />
     <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="License.md" />
+    <File Path="ReadMe.md" />
+  </Folder>
+  <Folder Name="/~/.nuget/">
+    <File Path=".nuget/NuGet.config" />
+    <File Path=".nuget/NuGet.xsd" />
   </Folder>
   <Project Path="Alba.Build.PowerShell.Sample/Alba.Build.PowerShell.Sample.csproj" />
   <Project Path="Alba.Build.PowerShell.UI.Wpf/Alba.Build.PowerShell.UI.Wpf.csproj" />
