@@ -9,6 +9,7 @@
   <PropertyGroup Label="Build">
     <!-- IDE0130: Namespace does not match folder structure -->
     <NoWarn>$(NoWarn);IDE0130</NoWarn>
+    <WarningLevel>9999</WarningLevel>
     <WarningsAsErrors>$(WarningsAsErrors)</WarningsAsErrors>
     <AnalysisLevel>preview-recommended</AnalysisLevel>
     <PublishRelease>true</PublishRelease>
@@ -23,6 +24,7 @@
     <!--<BaseOutputPath>$(ArtifactsPath)bin/$(MSBuildProjectName)/</BaseOutputPath>-->
     <BaseOutputPath>$(ArtifactsPath)</BaseOutputPath>
     <BaseIntermediateOutputPath>$(ArtifactsPath)Obj/$(MSBuildProjectName)/</BaseIntermediateOutputPath>
+    <ArtifactsPackageOutputName>packages</ArtifactsPackageOutputName>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
   </PropertyGroup>

@@ -1,5 +1,5 @@
 ﻿<#@ template debug="true" hostspecific="true" language="C#" #><#@ output extension="*.nope.cs" #>
-<#@ include file="$(ProjectDir)\Common.ttinclude" #>
+<#@ include file="$(ProjectDir)Common\Common.ttinclude" #>
 <#
     var count = 4;
     List<(string Name, string Type, string FriendlyType)> types = [

@@ -1,4 +1,4 @@
-<Project>
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
 
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <CopyDebugSymbolFilesFromPackages>true</CopyDebugSymbolFilesFromPackages>
@@ -6,9 +6,46 @@
   </PropertyGroup>
 
   <!-- DOC: Metadata -->
+  <PropertyGroup>
+    <Authors>Athari</Authors>
+    <Company>Athari</Company>
+    <Copyright>Copyright © 2024–$([System.DateTime]::Now.ToString(yyyy)) Alexander “Athari” Prokhorov</Copyright>
+    <PackageProjectUrl>https://github.com/Athari/Alba.Build</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/Athari/Alba.Build.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <APackageDescriptionCommon>
+      Package for running PowerShell scripts from MSBuild using ExecPowerShellTask.
+    </APackageDescriptionCommon>
+    <APackageDescription>
+      ExecPowerShellWpfTask for GUI support.
+    </APackageDescription>
+    <APackageDescription>
+      Use ExecPowerShellWpfTask MSBuild tasl for WPF-based GUI support in addition to base functionality.
+      Use Read-Host, Get-Credential etc. or call $Host.UI methods directly.
+    </APackageDescription>
+  </PropertyGroup>
+  <ItemGroup>
+    <APackageTag Include="msbuild;build;powershell;automation;task;exec" />
+    <APackageTag Include="ui;gui;wpf" />
+    <APackageIcon Include="$(SolutionDir).nuget\Logo128.png" />
+    <APackageReadme Include="$(SolutionDir)ReadMe.md" />
+    <APackageLicense Include="$(SolutionDir)License.md" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <!--<Title>Title</Title>-->
+    <APackageDescriptionCommon>$([System.Text.RegularExpressions.Regex]::Replace($(APackageDescriptionCommon), @"(?m)\A\s+|\s+\z|^[ \t\r]+|[ \t\r]+$|[ \t\r]+( )", "$1"))</APackageDescriptionCommon>
+    <APackageDescription>$([System.Text.RegularExpressions.Regex]::Replace($(APackageDescription), @"(?m)\A\s+|\s+\z|^[ \t\r]+|[ \t\r]+$|[ \t\r]+( )", "$1"))</APackageDescription>
+    <Description>$(APackageDescriptionCommon)</Description>
+    <Description Condition="'$(APackageDescription)' != ''">$(Description)&#13;&#13;$(APackageDescription)</Description>
+    <PackageIcon>Icon.png</PackageIcon>
+    <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
+    <PackageLicenseFile>License.md</PackageLicenseFile>
+    <PackageTags>@(APackageTag, ' ')</PackageTags>
+  </PropertyGroup>
   <ItemGroup>
     <AssemblyMetadata Include="Awesome" Value="True" />
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
   </ItemGroup>
 
   <!-- DOC: UseT4 property: Enable T4 service, include T4 scripts and generated files -->
@@ -85,9 +122,6 @@
     <!-- DOC: Documentation -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
 
-    <!-- DOC: Package -->
-    <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
-
     <!-- DOC: Symbols package -->
     <IncludeSymbols>true</IncludeSymbols>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -102,12 +136,12 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
-    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
-    <None Include="$(CurrentSolutionDir)*.md" LinkBase="Properties" Pack="true" PackagePath="\" />
-  </ItemGroup>
-
-  <ItemGroup Label="Package">
     <SourceRoot Include="$(ProjectDir)/" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="all" />
+    <!--<None Include="$(CurrentSolutionDir)*.md" LinkBase=".nuget" Pack="true" PackagePath="/" />-->
+    <None Include="@(APackageIcon)" LinkBase=".nuget" Pack="true" PackagePath="/$(PackageIcon)" />
+    <None Include="@(APackageReadme)" LinkBase=".nuget" Pack="true" PackagePath="/$(PackageReadme)" />
+    <None Include="@(APackageLicense)" LinkBase=".nuget" Pack="true" PackagePath="/$(PackageLicense)" />
   </ItemGroup>
 
   <!-- DOC: Continuous integration -->
