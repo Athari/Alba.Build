@@ -13,8 +13,11 @@
     <File Path=".nuget/NuGet.config" />
     <File Path=".nuget/NuGet.xsd" />
   </Folder>
+  <Project Path="Alba.Build.Logging/Alba.Build.Logging.csproj" />
   <Project Path="Alba.Build.PowerShell.Sample/Alba.Build.PowerShell.Sample.csproj" />
   <Project Path="Alba.Build.PowerShell.UI.Wpf/Alba.Build.PowerShell.UI.Wpf.csproj" />
   <Project Path="Alba.Build.PowerShell/Alba.Build.PowerShell.csproj" />
-  <Project Path="TmpCodeGen/TmpCodeGen.csproj" />
+  <Project Path="TmpCodeGen/TmpCodeGen.csproj">
+    <Build Project="false" />
+  </Project>
 </Solution>

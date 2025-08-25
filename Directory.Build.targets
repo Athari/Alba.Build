@@ -41,7 +41,7 @@
     <Description Condition="'$(APackageDescription)' != ''">$(Description)&#13;&#13;$(APackageDescription)</Description>
     <PackageIcon>Icon.png</PackageIcon>
     <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
-    <PackageLicenseFile>License.md</PackageLicenseFile>
+    <!--<PackageLicenseFile>License.md</PackageLicenseFile>-->
     <PackageTags>@(APackageTag, ' ')</PackageTags>
   </PropertyGroup>
   <ItemGroup>
@@ -59,7 +59,7 @@
 
   <!-- DOC: Enabled unsafe for polyfills -->
   <PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!--<AllowUnsafeBlocks>true</AllowUnsafeBlocks>-->
   </PropertyGroup>
 
   <!-- DOC: UseAnyPowerShell property: Reference both Core PowerShell and Windows PowerShell -->
@@ -107,7 +107,7 @@
     <ItemGroup>
       <None Remove="@(None)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(FullPath)',
           '(?ixn) ( \. (so|dylib) | (x86|arm64) .* (libHarfBuzzSharp|libSkiaSharp) \. dll ) $')) " />
-      <Content Remove="@(Content)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(FullPath)', 
+      <Content Remove="@(Content)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(FullPath)',
           '(?ixn) ( \. (so|dylib) | (x86|arm64) .* (libHarfBuzzSharp|libSkiaSharp) \. dll ) $')) " />
     </ItemGroup>
   </Target>

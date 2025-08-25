@@ -1,3 +1,6 @@
 /.vs
 /Artifacts
+/Tmp
 *.user
+*.sarif
+*.binlog

@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup Label="Platform">
+    <TargetFrameworks>net10.0;net6.0;netstandard2.0;net462</TargetFrameworks>
+    <UsePolySharp>true</UsePolySharp>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Build">
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup Label="Build">
+    <!--<Using Include="Microsoft.CodeAnalysis.Sarif.Writers.SarifLogger" Alias="SarifLogger" />-->
+  </ItemGroup>
+
+  <ItemGroup Label="Polyfills">
+    <PolySystem Include="Index;Range" />
+    <PolyAnalysisAttributes Include="Maybe0;1If1;1W;DoesNotReturn;StringSyntax" />
+  </ItemGroup>
+
+  <ItemGroup Label="References">
+    <PackageReference Include="Microsoft.Build.Framework" />
+    <!--<PackageReference Include="Newtonsoft.Json" VersionOverride="9.0.1" />-->
+    <!--<PackageReference Include="Microsoft.Build.Utilities.Core" />-->
+    <PackageReference Include="Sarif.Sdk" />
+    <PackageReference Include="System.Security.Permissions" Condition="'$(TargetFrameworkIdentifier)' != '.NETFramework'" />
+    <Reference Include="System.Security.Permissions" Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'" />
+  </ItemGroup>
+
+  <ItemGroup Label="Project">
+    <Compile Include="$(CurrentSolutionDir)Alba.Build.PowerShell/Compat/*.cs" LinkBase="Compat" />
+  </ItemGroup>
+
+</Project>

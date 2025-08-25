@@ -26,11 +26,12 @@ public struct HashCode
     private uint _queue1, _queue2, _queue3;
     private uint _length;
 
-    private static unsafe uint GenerateGlobalSeed()
+    private static uint GenerateGlobalSeed()
     {
-        uint result;
-        Interop.GetRandomBytes((byte*)&result, sizeof(uint));
-        return result;
+        using RandomNumberGenerator rng = RandomNumberGenerator.Create();
+        byte[] bytes = new byte[4];
+        rng.GetBytes(bytes);
+        return BitConverter.ToUInt32(bytes, 0);
     }
 
     public static int Combine<T1>(T1 value1)
@@ -325,19 +326,6 @@ file static class BitOperations
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static ulong RotateLeft(ulong value, int offset)
         => (value << offset) | (value >> (64 - offset));
-}
-
-file static class Interop
-{
-    internal static unsafe void GetRandomBytes(byte* buffer, int length)
-    {
-        if (LocalAppContextSwitches.UseNonRandomizedHashSeed)
-            return;
-        using RandomNumberGenerator rng = RandomNumberGenerator.Create();
-        byte[] tmp = new byte[length];
-        rng.GetBytes(tmp);
-        Marshal.Copy(tmp, 0, (IntPtr)buffer, length);
-    }
 }
 
 #endif

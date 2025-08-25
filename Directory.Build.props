@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Build">
+    <CopyRetryCount>0</CopyRetryCount>
     <!-- IDE0130: Namespace does not match folder structure -->
     <NoWarn>$(NoWarn);IDE0130</NoWarn>
     <WarningLevel>9999</WarningLevel>
