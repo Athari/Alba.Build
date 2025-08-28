@@ -1,10 +1,18 @@
-﻿using Microsoft.Build.Framework;
+﻿using System.Diagnostics.CodeAnalysis;
+using Microsoft.Build.Framework;
 using Microsoft.CodeAnalysis.Sarif;
 
 namespace Alba.Build.Logging;
 
 public class BuildMessage
 {
+    [field: MaybeNull]
+    public static IComparer<BuildMessage> Comparer =>
+        field ??= ComparerBuilder<BuildMessage>
+            .OrderBy(m => m.Code)
+            .ThenBy(m => m.HelpLink).ThenBy(m => m.Message)
+            .ThenBy(m => m.File).ThenBy(m => m.LineNumber).ThenBy(m => m.ColumnNumber);
+
     public string? Message { get; set; }
     public string? Subcategory { get; set; }
     public string? Code { get; set; }

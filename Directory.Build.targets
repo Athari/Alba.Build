@@ -57,6 +57,13 @@
         DependentUpon="%(RelativeDir)$([System.String]::new('%(Filename)').Split('.')[0]).tt" />
   </ItemGroup>
 
+  <!-- DOC: UseJetBrainsAnnotations property: Add JetBrains' attributes -->
+  <ItemGroup Condition="'$(UseJetBrainsAnnotations)' == 'true'">
+    <PackageReference Include="JetBrains.Annotations" />
+    <Using Include="JetBrains.Annotations" />
+    <Using Include="System.Diagnostics.Contracts.PureAttribute" Alias="PureAttribute" />
+  </ItemGroup>
+
   <!-- DOC: Enabled unsafe for polyfills -->
   <PropertyGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
     <!--<AllowUnsafeBlocks>true</AllowUnsafeBlocks>-->
@@ -109,6 +116,12 @@
           '(?ixn) ( \. (so|dylib) | (x86|arm64) .* (libHarfBuzzSharp|libSkiaSharp) \. dll ) $')) " />
       <Content Remove="@(Content)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(FullPath)',
           '(?ixn) ( \. (so|dylib) | (x86|arm64) .* (libHarfBuzzSharp|libSkiaSharp) \. dll ) $')) " />
+    </ItemGroup>
+  </Target>
+  <Target Name="RemoveUnusedPackageRuntimes" AfterTargets="ResolvePackageAssets">
+    <ItemGroup>
+      <RuntimeTargetsCopyLocalItems Remove="@(RuntimeTargetsCopyLocalItems)" Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('%(PathInPackage)',
+          '(?ixn) ( win-(x86|arm64) | linux-(arm|musl-|ppc)[\w\d]+ | osx-[\w\d]+ )')) " />
     </ItemGroup>
   </Target>
 

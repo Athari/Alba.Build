@@ -1,0 +1,16 @@
+{
+  "profiles": {
+    "Alba.Build.Logging.Cli - MSB": {
+      "commandName": "Project",
+      "commandLineArgs": "generate-sarif MSB"
+    },
+    "Alba.Build.Logging.Cli - NETSDK": {
+      "commandName": "Project",
+      "commandLineArgs": "generate-sarif NETSDK"
+    },
+    "Alba.Build.Logging.Cli - NU": {
+      "commandName": "Project",
+      "commandLineArgs": "generate-sarif NU --work-dir C:/Tmp/sarif-git"
+    }
+  }
+}

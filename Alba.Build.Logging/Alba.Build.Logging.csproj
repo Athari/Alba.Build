@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup Label="Build">
+    <InternalsVisibleTo Include="Alba.Build.Logging.Cli" />
     <!--<Using Include="Microsoft.CodeAnalysis.Sarif.Writers.SarifLogger" Alias="SarifLogger" />-->
   </ItemGroup>
 

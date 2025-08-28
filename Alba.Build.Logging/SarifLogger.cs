@@ -1,5 +1,4 @@
-﻿using System.Text;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using Microsoft.Build.Framework;
 using Microsoft.CodeAnalysis.Sarif;
 using Newtonsoft.Json;
@@ -37,11 +36,15 @@ public partial class SarifLogger : ILogger
     private Opt _options = Opt.Default;
     private string _fileName = "msbuild.sarif";
 
-    private readonly HashSet<Artifact> _artifacts = new(Artifact.ValueComparer);
-    private readonly HashSet<ReportingDescriptor> _rules = new(ReportingDescriptor.ValueComparer);
-    private readonly HashSet<Result> _results = new(Result.ValueComparer);
+    private readonly List<BuildMessage> _messages = [ ];
+    private readonly List<Artifact> _artifacts = [ ];
+    private readonly List<ReportingDescriptor> _rules = [ ];
+    private readonly List<Result> _results = [ ];
+    private readonly HashSet<Artifact> _artifactsSet = new(ArtifactLocationComparer.Instance);
+    private readonly HashSet<ReportingDescriptor> _rulesSet = new(ReportingDescriptorIdComparer.Instance);
+    private readonly HashSet<Result> _resultsSet = new(Result.ValueComparer);
 
-    private Version BuildAssemblyVersion { get; set; }
+    private Version BuildAssemblyVersion { get; set; } = new();
 
     public LoggerVerbosity Verbosity { get; set; }
 
@@ -52,7 +55,7 @@ public partial class SarifLogger : ILogger
         // Verify that JSON is functional
         new JsonSerializer().Serialize(TextWriter.Null, new SarifLog());
 
-        BuildAssemblyVersion = eventSource.GetType().Assembly.GetName().Version;
+        BuildAssemblyVersion = eventSource.GetType().Assembly.GetName().Version!;
         if (Parameters != null) {
             _params = Parameters.Split([ ';' ], StringSplitOptions.RemoveEmptyEntries)
                 .Select(p => p.Split([ '=' ], 2))
@@ -67,7 +70,7 @@ public partial class SarifLogger : ILogger
 
     private void EventSource_AnyEventRaised(object sender, BuildEventArgs e)
     {
-        BuildMessage? msg = e switch {
+        BuildMessage? message = e switch {
             CriticalBuildMessageEventArgs a =>
                 HasOption(Opt.IncludeInfo) ? new(a) : null,
             BuildWarningEventArgs a =>
@@ -75,7 +78,7 @@ public partial class SarifLogger : ILogger
             BuildErrorEventArgs a =>
                 HasOption(Opt.IncludeError) ? new(a) : null,
             BuildMessageEventArgs a =>
-                HasOption(Opt.IncludeMessageLow | Opt.IncludeMessageNormal | Opt.IncludeMessageHigh) && a.Code != null ?
+                HasOption(Opt.IncludeMessageLow | Opt.IncludeMessageNormal | Opt.IncludeMessageHigh) ?
                     a.Importance switch {
                         MessageImportance.Low =>
                             HasOption(Opt.IncludeMessageLow) ? new(a) : null,
@@ -87,12 +90,15 @@ public partial class SarifLogger : ILogger
                     } : null,
             _ => null,
         };
-        if (msg != null)
-            AddResult(msg);
+        if (message != null)
+            _messages.Add(message);
     }
 
     private void AddResult(BuildMessage e)
     {
+        if (e.Code?.IsEmpty != false)
+            return;
+
         //Console.WriteLine(JsonConvert.SerializeObject(e, Formatting.Indented));
         var messageFull = e.Message ?? "";
         var messageLinkMatch = messageFull.ReMatch(ReMessageWithLink);
@@ -121,22 +127,23 @@ public partial class SarifLogger : ILogger
             ruleId = $"{e.Subcategory}/{ruleId}";
 
         if (fileUrl != null) {
-            _artifacts.Add(new() {
+            _artifactsSet.Add(new() {
                 Location = new() {
                     Uri = fileUrl,
                 },
+                Roles = ArtifactRoles.AnalysisTarget,
             });
         }
-        _rules.Add(new() {
+        _rulesSet.Add(new() {
             Id = ruleId,
             Help = new() {
                 Text = helpText,
                 Markdown = helpText,
             },
             HelpUri = helpLinkUrl ?? messageUrl ?? helpKeywordUrl,
-            NewTags = ["MSBuild", e.SenderName],
+            NewTags = [ "MSBuild", e.SenderName ],
         });
-        _results.Add(new() {
+        _resultsSet.Add(new() {
             Level = e.Level,
             RuleId = ruleId,
             RuleIndex = 0,
@@ -168,6 +175,9 @@ public partial class SarifLogger : ILogger
 
     public void Shutdown()
     {
+        _messages.Sort(BuildMessage.Comparer);
+
+        var thisAssemblyName = GetType().Assembly.GetName();
         var log = new SarifLog {
             SchemaUri = new("https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"),
             Version = SarifVersion.Current,
@@ -179,35 +189,28 @@ public partial class SarifLogger : ILogger
                             Name = "MSBuild",
                             Version = BuildAssemblyVersion.ToString(),
                             InformationUri = new("https://learn.microsoft.com/visualstudio/msbuild/"),
-                            Rules = _rules.OrderBy(o => o, ReportingDescriptor.Comparer).ToList(),
+                            Rules = _rules,
                         },
                     },
                     Conversion = new() {
                         Tool = new() {
                             Driver = new() {
-                                Name = GetType().Assembly.GetName().Name,
-                                Version = GetType().Assembly.GetName().Version?.ToString(),
+                                Name = GetType().Name,
+                                Version = thisAssemblyName.Version!.ToString(),
+                                Product = thisAssemblyName.Name,
                             },
                         },
                         Invocation = new() {
                             Arguments = (Parameters ?? "").Split([ ';' ], StringSplitOptions.RemoveEmptyEntries),
                         },
                     },
-                    Artifacts = _artifacts.OrderBy(o => o, Artifact.Comparer).ToList(),
-                    Results = _results.OrderBy(o => o, Result.Comparer).ToList(),
+                    Artifacts = _artifacts,
+                    Results = _results,
                 },
             ],
         };
+        log.SaveToJsonFile(_fileName, HasOption(Opt.PrettyPrint) ? Formatting.Indented : Formatting.None);
         //log.Save(sarifFilePath: fileName);
-
-        var serializer = new JsonSerializer();
-        var encoding = new UTF8Encoding(false, false);
-        using var file = new FileStream(_fileName, FileMode.Create, FileAccess.Write, FileShare.Read);
-        using var jsonWriter = new JsonTextWriter(new StreamWriter(file, encoding));
-        if (HasOption(Opt.PrettyPrint))
-            jsonWriter.Formatting = Formatting.Indented;
-        serializer.Serialize(jsonWriter, log);
-        jsonWriter.Flush();
     }
 
     private bool HasOption(Opt option) => (_options & option) != 0;
